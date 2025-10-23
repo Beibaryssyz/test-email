@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Тест — Электронды пошта (20 сұрақ)</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #111;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.2);
+      max-width: 700px;
+      width: 100%;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #2563eb;
+      margin-bottom: 10px;
+    }
+    h2 {
+      text-align: center;
+      color: #444;
+      font-size: 18px;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+    .question { font-size: 18px; margin-bottom: 12px; }
+    .options { display: grid; gap: 10px; }
+    .option {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .option:hover {
+      background: #dbeafe;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .progress {
+      height: 8px;
+      background: #e0e7ff;
+      border-radius: 6px;
+      overflow: hidden;
+      flex: 1;
+      margin: 0 12px;
+    }
+    .progress > i {
+      display: block;
+      height: 100%;
+      background: #2563eb;
+      width: 0%;
+    }
+    .result {
+      margin-top: 14px;
+      padding: 12px;
+      background: #eff6ff;
+      border-radius: 8px;
+      display: none;
+    }
+    #testArea { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Электронды пошта тесті</h1>
+    <h2>Тіркелу формасы</h2>
+
+    <!-- Регистрация -->
+    <div id="register">
+      <label>Аты-жөніңіз:</label>
+      <input type="text" id="name" placeholder="Мысалы: Ерлан Сапар" required />
+      <label>Тобыңыз:</label>
+      <input type="text" id="group" placeholder="Мысалы: ИС-21" required />
+      <label>Электронды поштаңыз:</label>
+      <input type="email" id="email" placeholder="Мысалы: erlan@mail.ru" required />
+      <button onclick="startTest()">Тестті бастау</button>
+    </div>
+
+    <!-- Тест -->
+    <div id="testArea">
+      <div id="studentInfo" style="background:#eff6ff;padding:10px;border-radius:8px;margin-bottom:15px;"></div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="footer">
+        <button id="prevBtn">Артқа</button>
+        <div class="progress"><i id="progressBar"></i></div>
+        <button id="nextBtn">Келесі</button>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {q:"Электронды пошта дегеніміз не?", options:["Интернет арқылы хабар алмасу жүйесі","Файлдарды сақтау құрылғысы","Браузер түрі","Компьютер вирусы"], a:0},
+      {q:"Электронды поштаның қысқартылған атауы:", options:["WWW","HTTP","E-mail","URL"], a:2},
+      {q:"Электронды пошта мекенжайында қандай символ міндетті түрде болады?", options:["#","$","@","&"], a:2},
+      {q:"Электронды поштаның негізгі қызметі:", options:["Видеомонтаж жасау","Электронды хат алмасу","Программалау","Сурет салу"], a:1},
+      {q:"Gmail қызметін ұсынатын компания:", options:["Microsoft","Apple","Google","Yahoo"], a:2},
+      {q:"Пошталық жәшік дегеніміз:", options:["Пошта сервері","Хаттарды сақтау орны","Браузердің беті","Жүйелік бағдарлама"], a:1},
+      {q:"Хатты жіберу үшін қолданылатын батырма:", options:["Send","Open","Reply","Delete"], a:0},
+      {q:"Қабылданған хаттар сақталатын қалта:", options:["Sent","Inbox","Drafts","Spam"], a:1},
+      {q:"Жойылған хаттар қайда түседі?", options:["Inbox","Spam","Trash","Archive"], a:2},
+      {q:"Күдікті хаттар қай қалтаға түседі?", options:["Spam","Inbox","Sent","Drafts"], a:0},
+      {q:"Хатты қайта жіберу функциясы:", options:["Reply","Forward","Send","Copy"], a:1},
+      {q:"Файлды хатқа қоса жіберу үшін қолданылатын белгі:", options:["Қалам","Қысқыш","Жұлдыз","Қоқыс шелегі"], a:1},
+      {q:"E-mail мекенжайының мысалы:", options:["user@gmail.com","www.mail.kz","https://mail.ru","ftp.server.com"], a:0},
+      {q:"Хатта тақырып жазылатын орын:", options:["Subject","Body","To","From"], a:0},
+      {q:"Хаттың негізгі мәтіні жазылатын бөлік:", options:["Body","Subject","Title","CC"], a:0},
+      {q:"Пошталық хатқа сурет қосу үшін:", options:["Insert image","Print","Delete","Settings"], a:0},
+      {q:"Электронды пошта арқылы не жіберуге болады?", options:["Мәтін, сурет, файл","Тек мәтін","Тек бейне","Ештеңе"], a:0},
+      {q:"Электронды пошта қызметін пайдалану үшін не қажет?", options:["Интернет желісі","Принтер","Флешка","Микрофон"], a:0},
+      {q:"Outlook бағдарламасы не үшін қолданылады?", options:["Пошта басқару үшін","Вирус табу үшін","Музыка тыңдау үшін","Код жазу үшін"], a:0},
+      {q:"Хатқа бірнеше алушыны қосу үшін:", options:["CC өрісін қолдану","Reply батырмасын басу","Delete батырмасын басу","Refresh жасау"], a:0}
+    ];
+
+    let current = 0, correct = 0;
+
+    const qElem = document.getElementById("question");
+    const optElem = document.getElementById("options");
+    const resElem = document.getElementById("result");
+    const progBar = document.getElementById("progressBar");
+
+    function startTest(){
+      const name=document.getElementById("name").value.trim();
+      const group=document.getElementById("group").value.trim();
+      const email=document.getElementById("email").value.trim();
+
+      if(!name || !group || !email){
+        alert("Барлық өрістерді толтырыңыз!");
+        return;
+      }
+      document.getElementById("register").style.display="none";
+      document.getElementById("testArea").style.display="block";
+      document.getElementById("studentInfo").innerHTML = 
+        `<b>Аты-жөні:</b> ${name} <br><b>Тобы:</b> ${group} <br><b>E-mail:</b> ${email}`;
+      loadQuestion();
+    }
+
+    function loadQuestion(){
+      const q = questions[current];
+      qElem.textContent = (current+1)+". "+q.q;
+      optElem.innerHTML = "";
+      q.options.forEach((opt,i)=>{
+        const div=document.createElement("div");
+        div.className="option";
+        div.textContent=opt;
+        div.onclick=()=>checkAnswer(i);
+        optElem.appendChild(div);
+      });
+      progBar.style.width=((current)/questions.length*100)+"%";
+    }
+
+    function checkAnswer(i){
+      if(i===questions[current].a){
+        correct++;
+        resElem.textContent="✅ Дұрыс!";
+      }else{
+        resElem.textContent="❌ Қате!";
+      }
+      resElem.style.display="block";
+    }
+
+    document.getElementById("nextBtn").onclick=()=>{
+      if(current<questions.length-1){
+        current++;
+        resElem.style.display="none";
+        loadQuestion();
+      }else{
+        showFinal();
+      }
+    };
+    document.getElementById("prevBtn").onclick=()=>{
+      if(current>0){
+        current--;
+        resElem.style.display="none";
+        loadQuestion();
+      }
+    };
+
+    function showFinal(){
+      const percent = Math.round((correct/questions.length)*100);
+      qElem.textContent="Тест аяқталды!";
+      optElem.innerHTML="";
+      document.querySelector(".footer").style.display="none";
+      resElem.style.display="block";
+      resElem.innerHTML=`<b>Нәтиже:</b> ${correct} / ${questions.length} (${percent}%)`;
+    }
+  </script>
+</body>
+</html>
